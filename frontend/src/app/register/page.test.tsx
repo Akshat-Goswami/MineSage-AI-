@@ -1,0 +1,10 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import RegisterPage from "./page";
+const replace=vi.fn();const accept=vi.fn();
+vi.mock("next/navigation",()=>({useRouter:()=>({replace})}));
+vi.mock("next/link",()=>({default:({children,...props}:React.AnchorHTMLAttributes<HTMLAnchorElement>)=><a {...props}>{children}</a>}));
+vi.mock("@/components/providers",()=>({useAuth:()=>({accept})}));
+vi.mock("@/lib/api",()=>({register:vi.fn()}));
+import { register } from "@/lib/api";
+describe("registration form",()=>{beforeEach(()=>vi.clearAllMocks());it("creates a mining company account",async()=>{vi.mocked(register).mockResolvedValue({id:"u",email:"new@example.com",full_name:"New User",role:"mining_company",organization_id:"o"});render(<RegisterPage/>);fireEvent.change(screen.getByLabelText(/your name/i),{target:{value:"New User"}});fireEvent.change(screen.getByLabelText(/organization/i),{target:{value:"Mine Co"}});fireEvent.change(screen.getByLabelText(/^email$/i),{target:{value:"new@example.com"}});fireEvent.change(screen.getByLabelText(/password/i),{target:{value:"a-strong-password"}});fireEvent.click(screen.getByRole("button",{name:/create account/i}));await waitFor(()=>expect(register).toHaveBeenCalled());expect(accept).toHaveBeenCalled();expect(replace).toHaveBeenCalledWith("/overview");});});

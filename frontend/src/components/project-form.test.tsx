@@ -1,0 +1,7 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { ProjectForm } from "./project-form";
+describe("project form",()=>{
+ it("submits project details",async()=>{const submit=vi.fn().mockResolvedValue(undefined);render(<ProjectForm onSubmit={submit} submitLabel="Create project"/>);fireEvent.change(screen.getByLabelText(/project name/i),{target:{value:"Iron Valley"}});fireEvent.change(screen.getByLabelText(/mine name/i),{target:{value:"Iron Valley Mine"}});fireEvent.change(screen.getByLabelText(/location/i),{target:{value:"Odisha"}});fireEvent.change(screen.getByLabelText(/mineral type/i),{target:{value:"Iron ore"}});fireEvent.click(screen.getByRole("button",{name:"Create project"}));await waitFor(()=>expect(submit).toHaveBeenCalledWith(expect.objectContaining({name:"Iron Valley",mine_name:"Iron Valley Mine",location:"Odisha",mineral_type:"Iron ore"})));});
+ it("shows failed submissions",async()=>{render(<ProjectForm onSubmit={vi.fn().mockRejectedValue(new Error("Offline"))} submitLabel="Create project"/>);fireEvent.change(screen.getByLabelText(/project name/i),{target:{value:"Mine"}});fireEvent.change(screen.getByLabelText(/mine name/i),{target:{value:"Mine"}});fireEvent.change(screen.getByLabelText(/location/i),{target:{value:"State"}});fireEvent.change(screen.getByLabelText(/mineral type/i),{target:{value:"Iron"}});fireEvent.click(screen.getByRole("button",{name:"Create project"}));expect(await screen.findByRole("alert")).toHaveTextContent("Offline");});
+});

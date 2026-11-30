@@ -1,0 +1,3 @@
+export type User = { id: string; email: string; full_name: string; role: "mining_company" | "technical_reviewer" | "admin"; organization_id: string; organization_name?: string };
+export type Project = { id: string; name: string; mine_name: string; location: string; mineral_type: string; description: string | null; status: string; organization_id: string; owner_id: string; created_at: string; updated_at: string };
+export type Stats = { total_projects: number; total_documents: number | null; pending_scrutiny: number | null; completed_scrutiny: number | null; critical_findings: number | null; recent_activity: Array<Record<string, unknown>> };
